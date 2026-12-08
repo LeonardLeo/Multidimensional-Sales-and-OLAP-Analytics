@@ -61,3 +61,5 @@ def test_export(db,tmp_path):
     assert "__DATA__" not in (tmp_path/"report.html").read_text(encoding="utf-8")
     assert json.loads((tmp_path/"analytics.json").read_text()) == data
     assert len(list(tmp_path.glob("*.csv"))) == 6
+    assert all(v["samples"] == 9 for v in data["benchmark"].values())
+    assert len(data["leaf"]) == 24*4*4*3

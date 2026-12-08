@@ -54,14 +54,14 @@ def export(db, output):
             writer.writeheader()
             writer.writerows(rows)
     # A compact leaf-level cube is sufficient for additive measures in the browser.
-    data = {"dataset": "Synthetic demonstration data", "currency": "GBP",
+    timings = benchmark(db)
+    data = {"benchmark": timings, "dataset": "Synthetic demonstration data", "currency": "GBP",
             "engine": duckdb.__version__, "leaf": [r for r in results["cube"] if r["grouping_id"] == 0],
             "rollup": results["rollup"], "grouping_sets": results["grouping_sets"],
             "rank": results["rank"], "ntile": results["ntile"]}
     (output / "analytics.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     template = (ROOT / "web/report.html").read_text(encoding="utf-8")
     (output / "report.html").write_text(template.replace("__DATA__", json.dumps(data).replace("<", "\\u003c")), encoding="utf-8")
-    timings = benchmark(db)
     (output / "benchmark.json").write_text(json.dumps(timings, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"grand_total": [r for r in results["rollup"] if r["grouping_id"] == 7][0],
                       "cube_rows": len(results["cube"]), "leaf_rows": len(data["leaf"]),

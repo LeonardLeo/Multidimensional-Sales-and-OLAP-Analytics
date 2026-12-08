@@ -42,6 +42,13 @@ def run():
                     assert page.locator("#view .panel").first.locator("tbody tr").count() == 2
                     page.select_option("#level", "quarter")
                     assert page.locator("#view .panel").first.locator("tbody tr").count() == 8
+                if view == "rank":
+                    page.select_option("#rankRegion", "North")
+                    assert page.locator("#view .panel").first.locator("tbody tr").count() == 4
+                    page.select_option("#band", "1")
+                    assert page.locator("#view .panel").nth(1).locator("tbody tr").count() == 3
+                    page.select_option("#rankRegion", "Midlands")
+                    page.select_option("#band", "All")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (label,view)
                 page.screenshot(path=str(images / f"{label}-{view}.jpg"), type="jpeg", quality=78, full_page=True)
             assert not errors, errors
