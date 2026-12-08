@@ -32,12 +32,12 @@ CREATE TABLE fact_sale(
 INSERT INTO fact_sale
 WITH sample AS (
  SELECT i AS line_id,
-        DATE '2024-01-01' + CAST(hash(i, 'date') % 731 AS INTEGER) AS date_key,
-        1+CAST(hash(i, 'product') % 12 AS INTEGER) AS product_id,
-        1+CAST(hash(i, 'region') % 4 AS INTEGER) AS region_id,
-        1+CAST(hash(i, 'channel') % 3 AS INTEGER) AS channel_id,
-        1+CAST(hash(i, 'units') % 5 AS INTEGER) AS units,
-        5*CAST(hash(i, 'discount') % 5 AS INTEGER) AS discount_pct
+        DATE '2024-01-01' + CAST(hash('date:' || i::VARCHAR) % 731 AS INTEGER) AS date_key,
+        1+CAST(hash('product:' || i::VARCHAR) % 12 AS INTEGER) AS product_id,
+        1+CAST(hash('region:' || i::VARCHAR) % 4 AS INTEGER) AS region_id,
+        1+CAST(hash('channel:' || i::VARCHAR) % 3 AS INTEGER) AS channel_id,
+        1+CAST(hash('units:' || i::VARCHAR) % 5 AS INTEGER) AS units,
+        5*CAST(hash('discount:' || i::VARCHAR) % 5 AS INTEGER) AS discount_pct
  FROM range(1, 24001) t(i)
 )
 SELECT s.line_id,s.date_key,s.product_id,s.region_id,s.channel_id,s.units,p.price_pence,
