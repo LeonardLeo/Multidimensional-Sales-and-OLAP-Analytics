@@ -1,0 +1,27 @@
+name: Warehouse and report validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt playwright==1.51.0
+      - run: python -m pytest -q
+      - run: python warehouse.py
+      - run: python -m playwright install --with-deps chromium
+      - run: python browser_check.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: olap-report-and-results
+          path: results/
+          if-no-files-found: error
